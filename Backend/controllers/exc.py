@@ -182,7 +182,7 @@ def extract_timetable_from_excel(file) -> list:
     """
 
     df = pd.read_excel(file, dtype=str).fillna("")
-    df = df.applymap(lambda x: str(x).strip())
+    df = df.map(lambda x: str(x).strip())
 
     extracted_data = []
     current_day = None

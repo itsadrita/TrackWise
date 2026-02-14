@@ -5,6 +5,7 @@ import TimetableUploadDropzone from '../components/TimetableUploadDropzone';
 import StudentUploadDropzone from '../components/StudentUploadDropzone';
 import StudentList from '../components/StudentList';
 import StudentPersonalizedSchedule from '../components/StudentPersonalizedSchedule';
+import CommitteesView from '../components/CommitteesView';
 import NotificationsPanel from '../components/NotificationsPanel';
 
 const TeacherDashboard = () => {
@@ -13,7 +14,7 @@ const TeacherDashboard = () => {
   const [studentsUploaded, setStudentsUploaded] = useState(false);
   const [refreshCalendar, setRefreshCalendar] = useState(false);
   const [viewMode, setViewMode] = useState('upload'); // 'upload' or 'calendar'
-  const [calendarTab, setCalendarTab] = useState('batch'); // 'batch' or 'personal'
+  const [calendarTab, setCalendarTab] = useState('batch'); // 'batch' | 'personal' | 'committees'
 
   const handleCalendarUploadSuccess = () => {
     setCalendarUploaded(true);
@@ -167,6 +168,16 @@ const TeacherDashboard = () => {
                   >
                     Student Schedules
                   </button>
+                  <button
+                    onClick={() => setCalendarTab('committees')}
+                    className={`flex-1 px-6 py-4 font-semibold text-center transition-colors ${
+                      calendarTab === 'committees'
+                        ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    Committees
+                  </button>
                 </div>
 
                 <div className="p-6">
@@ -192,6 +203,11 @@ const TeacherDashboard = () => {
                   {/* Personal Schedule Tab */}
                   {calendarTab === 'personal' && (
                     <StudentPersonalizedSchedule />
+                  )}
+
+                  {/* Committees Tab */}
+                  {calendarTab === 'committees' && (
+                    <CommitteesView />
                   )}
                 </div>
               </div>

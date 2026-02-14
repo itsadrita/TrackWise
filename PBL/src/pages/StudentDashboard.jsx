@@ -1,11 +1,50 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import Calendar from '../components/Calendar';
 import AddActivityForm from '../components/AddActivityForm';
+import AddInternshipTimingForm from '../components/AddInternshipTimingForm';
 import StudentList from '../components/StudentList';
 import StudentProfile from '../components/StudentProfile';
 import CalendarUploadDropzone from '../components/CalendarUploadDropzone';
 import SAMPLE_STUDENTS from '../data/sampleStudents';
+
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+function buildInternshipEventsFromSlots(slots, studentId) {
+  if (!slots || slots.length === 0) return [];
+  const today = new Date();
+  const endDate = new Date(today);
+  endDate.setMonth(endDate.getMonth() + 6);
+  const out = [];
+  slots.forEach((slot) => {
+    const dayStr = String(slot.day || '').trim().toLowerCase();
+    const dayIndex = WEEKDAYS.indexOf(dayStr);
+    if (dayIndex === -1) return;
+    let sh = 9, sm = 0, eh = 10, em = 0;
+    if (slot.start_time) {
+      const [h, m] = String(slot.start_time).split(':').map(Number);
+      sh = h; sm = m ?? 0;
+    }
+    if (slot.end_time) {
+      const [h, m] = String(slot.end_time).split(':').map(Number);
+      eh = h; em = m ?? 0;
+    }
+    const org = slot.organization_name || 'Internship';
+    const mode = slot.mode ? ` (${slot.mode})` : '';
+    const title = `Internship: ${org}${mode}`;
+    let d = new Date(today);
+    while (d < endDate) {
+      if (d.getDay() === dayIndex) {
+        const start = new Date(d);
+        start.setHours(sh, sm, 0, 0);
+        const end = new Date(d);
+        end.setHours(eh, em, 0, 0);
+        out.push({ title, start, end, type: 'internship', studentId });
+      }
+      d.setDate(d.getDate() + 1);
+    }
+  });
+  return out;
+}
 
 // Helpers for date parsing to avoid timezone issues with `new Date('YYYY-MM-DD')`
 const parseDateYMD = (ymd) => {
@@ -74,6 +113,22 @@ const StudentDashboard = () => {
 
   // events are derived from students but kept in state to allow dynamic adds
   const [events, setEvents] = useState(() => buildEvents(SAMPLE_STUDENTS));
+  const [backendInternshipEvents, setBackendInternshipEvents] = useState([]);
+
+  const fetchBackendInternships = useCallback(async (sid) => {
+    if (sid == null) return;
+    try {
+      const res = await fetch(`http://localhost:5000/internships?student_id=${encodeURIComponent(String(sid))}`);
+      if (res.ok) {
+        const data = await res.json();
+        const slots = data.internships || [];
+        const evs = buildInternshipEventsFromSlots(slots, sid);
+        setBackendInternshipEvents(evs);
+      }
+    } catch {
+      setBackendInternshipEvents([]);
+    }
+  }, []);
 
   // On mount, if login passed a studentId, set loggedInStudent
   useEffect(() => {
@@ -84,18 +139,25 @@ const StudentDashboard = () => {
     }
   }, [location]);
 
+  // Fetch internship timings from backend when logged-in student exists
+  useEffect(() => {
+    const sid = loggedInStudent?.id ?? selectedStudent?.id;
+    if (sid != null) fetchBackendInternships(sid);
+    else setBackendInternshipEvents([]);
+  }, [loggedInStudent?.id, selectedStudent?.id, fetchBackendInternships]);
+
   // Rebuild events when students array changes
   useEffect(() => {
     setEvents(buildEvents(students));
   }, [students]);
 
   const eventsToShow = useMemo(() => {
-    const base = events;
+    const base = [...events, ...backendInternshipEvents];
     if (!loggedInStudent && !selectedStudent) return base;
     const target = selectedStudent || loggedInStudent;
     if (showOnlySelected && target) return base.filter((e) => e.studentId === target.id);
     return base;
-  }, [events, selectedStudent, loggedInStudent, showOnlySelected]);
+  }, [events, backendInternshipEvents, selectedStudent, loggedInStudent, showOnlySelected]);
 
   const handleAddActivity = (activity) => {
     // activity: { type, hours, date, endDate, description, committee, studentId }
@@ -225,6 +287,17 @@ const StudentDashboard = () => {
             <div className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-2xl font-bold mb-4 text-red-600">Add Activity</h2>
               <AddActivityForm studentId={selectedStudent?.id || loggedInStudent?.id} onAdd={handleAddActivity} />
+            </div>
+
+            {/* Add Student Internship Timings - stored in JSON, shown on teacher dashboard */}
+            <div className="mt-6">
+              <AddInternshipTimingForm
+                studentId={selectedStudent?.id ?? loggedInStudent?.id}
+                onSuccess={() => {
+                  const sid = loggedInStudent?.id ?? selectedStudent?.id;
+                  if (sid != null) fetchBackendInternships(sid);
+                }}
+              />
             </div>
           </div>
         </div>

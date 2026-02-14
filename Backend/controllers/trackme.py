@@ -19,6 +19,7 @@ CORS(app)  # Enable CORS for all routes
 api = Api(app)
 
 STUDENT_FILE = "data/students.json"
+INTERNSHIP_FILE = "data/internships.json"
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -210,6 +211,73 @@ class StudentUpload(Resource):
             return {"error": str(e), "students": []}, 500
 
 
+# -------------------- Internship Timings API (student-added, stored in JSON) --------------------
+def _load_internships():
+    if not os.path.exists(INTERNSHIP_FILE):
+        return []
+    try:
+        with open(INTERNSHIP_FILE, "r") as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def _save_internships(data):
+    os.makedirs("data", exist_ok=True)
+    with open(INTERNSHIP_FILE, "w") as f:
+        json.dump(data, f, indent=2)
+
+
+class InternshipList(Resource):
+    def get(self):
+        """List all internship entries, optionally filtered by student_id."""
+        internships = _load_internships()
+        student_id = request.args.get("student_id")
+        if student_id is not None:
+            internships = [i for i in internships if i.get("student_id") == student_id]
+        return {"status": "success", "internships": internships, "records": len(internships)}, 200
+
+    def post(self):
+        """Add internship timings. Body: student_id, day (single) or days (list), start_time, end_time, organization_name, mode."""
+        data = request.get_json(force=True, silent=True) or {}
+        student_id = data.get("student_id")
+        start_time = data.get("start_time")
+        end_time = data.get("end_time")
+        organization_name = data.get("organization_name", "").strip()
+        mode = (data.get("mode") or "").strip().lower()
+        if mode and mode not in ("online", "offline", "hybrid"):
+            mode = "offline"
+        if not student_id or not start_time or not end_time:
+            return {"error": "student_id, start_time, end_time are required"}, 400
+        days = data.get("days")
+        if isinstance(days, list) and len(days) > 0:
+            days = [str(d).strip() for d in days if d]
+        else:
+            single = data.get("day")
+            days = [str(single).strip()] if single else []
+        if not days:
+            return {"error": "At least one day is required (use 'day' or 'days')"}, 400
+        internships = _load_internships()
+        max_id = max([int(i.get("id", 0)) for i in internships] + [0])
+        added = []
+        for day in days:
+            max_id += 1
+            entry = {
+                "id": str(max_id),
+                "student_id": str(student_id),
+                "day": day,
+                "start_time": str(start_time).strip(),
+                "end_time": str(end_time).strip(),
+                "organization_name": organization_name,
+                "mode": mode or "offline",
+                "type": "internship",
+            }
+            internships.append(entry)
+            added.append(entry)
+        _save_internships(internships)
+        return {"status": "success", "internships": added, "records": len(added), "message": f"Added {len(added)} internship timing(s)"}, 201
+
+
 # -------------------- Student Personalized Timetable API --------------------
 class StudentPersonalTimetable(Resource):
     def get(self, student_id):
@@ -256,6 +324,10 @@ class StudentPersonalTimetable(Resource):
                         # No batch label in timetable entry (regular lecture/session)
                         student_timetable.append(item)
 
+            # Include student-added internship timings from internships.json
+            all_internships = _load_internships()
+            student_internships = [i for i in all_internships if i.get("student_id") == student_id]
+
             return {
                 "status": "success",
                 "student": {
@@ -264,18 +336,36 @@ class StudentPersonalTimetable(Resource):
                     "year": student.get("year", "3rd Year"),
                     "course": student.get("course", "B.Tech CSE"),
                     "batch": student_batch,
-                    "subjects_enrolled": student_subjects
+                    "subjects_enrolled": student_subjects,
+                    "committee": student.get("committee", ""),
+                    "internship_hours": student.get("internship_hours", "0")
                 },
                 "timetable": student_timetable,
+                "internships": student_internships,
                 "records": len(student_timetable)
             }, 200
 
         except Exception as e:
             return {"error": str(e)}, 500
+# Root route — avoid 404 when visiting base URL
+@app.route("/")
+def index():
+    return {
+        "message": "TrackWise API",
+        "endpoints": {
+            "calendar": "/calendar/upload (GET, POST)",
+            "timetable": "/timetable/upload (GET, POST)",
+            "students": "/students/upload (GET, POST)",
+            "student_timetable": "/students/<student_id>/timetable (GET)",
+            "internships": "/internships (GET, POST)",
+        },
+    }, 200
+
 api.add_resource(CalendarUpload, "/calendar/upload")
 api.add_resource(StudentUpload, "/students/upload")
 api.add_resource(StudentPersonalTimetable, "/students/<string:student_id>/timetable")
 api.add_resource(TimetableUpload, "/timetable/upload")
+api.add_resource(InternshipList, "/internships")
 
 
 # -------------------- App Runner --------------------
