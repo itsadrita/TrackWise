@@ -1,0 +1,230 @@
+[
+    {
+        "sr_no": "1",
+        "month": "Jul-2025",
+        "date_day": "11th    Friday",
+        "details": "Open Day"
+    },
+    {
+        "sr_no": "2",
+        "month": "Jul-2025",
+        "date_day": "9th and 11th  Wednesday to  Friday",
+        "details": "Internal Academic Audit"
+    },
+    {
+        "sr_no": "3",
+        "month": "Jul-2025",
+        "date_day": "14th Monday",
+        "details": "Semester Starts AY 2025-26 (Odd Semester)"
+    },
+    {
+        "sr_no": "4",
+        "month": "Jul-2025",
+        "date_day": "15th to 18th Tuesday  to Friday",
+        "details": "Diagnostic Test"
+    },
+    {
+        "sr_no": "5",
+        "month": "Jul-2025",
+        "date_day": "22nd  Tuesday",
+        "details": "Remedial lecture Time Table display and conduction"
+    },
+    {
+        "sr_no": "6",
+        "month": "Jul-2025",
+        "date_day": "26th July to 5th August",
+        "details": "Supplementary Exam (Tentative)"
+    },
+    {
+        "sr_no": "7",
+        "month": "Aug-2025",
+        "date_day": "1st  Friday",
+        "details": "Project Presentation-I"
+    },
+    {
+        "sr_no": "8",
+        "month": "Aug-2025",
+        "date_day": null,
+        "details": "Display of First list of attendance record"
+    },
+    {
+        "sr_no": "9",
+        "month": "Aug-2025",
+        "date_day": "2nd - Saturday",
+        "details": "Research and Research Methodology  --"
+    },
+    {
+        "sr_no": "10",
+        "month": "Aug-2025",
+        "date_day": "4th to 19th Monday to Tuesday",
+        "details": "Proctor Meeting-1"
+    },
+    {
+        "sr_no": "11",
+        "month": "Aug-2025",
+        "date_day": "5th   Tuesday",
+        "details": "Submission of Monthly academic coverage Report by HoD signature"
+    },
+    {
+        "sr_no": "",
+        "month": "Aug-2025",
+        "date_day": "18th to 22rd Monday to Friday",
+        "details": "Test-1"
+    },
+    {
+        "sr_no": "12",
+        "month": "Aug-2025",
+        "date_day": null,
+        "details": "External Academic Audit for AY 2022-23 , 2023-24 and 2024-25"
+    },
+    {
+        "sr_no": "13",
+        "month": "Aug-2025",
+        "date_day": "25th to 29th  Monday to Friday",
+        "details": "Online Feedback Collection-1"
+    },
+    {
+        "sr_no": "14",
+        "month": "Aug-2025",
+        "date_day": null,
+        "details": "Distribution of Answer sheets Test-1"
+    },
+    {
+        "sr_no": "15",
+        "month": "Aug-2025",
+        "date_day": "27th to 31st t Wednesday to Sunday",
+        "details": "Ganpati Festival (Mid Term Break)"
+    },
+    {
+        "sr_no": "16",
+        "month": "September 2025",
+        "date_day": "2nd Tuesday",
+        "details": "Display of Second list of attendance record"
+    },
+    {
+        "sr_no": "17",
+        "month": "September 2025",
+        "date_day": "4th Thursday",
+        "details": "Submission of Monthly academic coverage Report with HoD signature"
+    },
+    {
+        "sr_no": "18",
+        "month": "September 2025",
+        "date_day": null,
+        "details": "Feedback Analysis and Action Taken report-I"
+    },
+    {
+        "sr_no": "19",
+        "month": "September 2025",
+        "date_day": "12th  Friday",
+        "details": "Project Presentation-II and  PTM (Online Mode)"
+    },
+    {
+        "sr_no": "20",
+        "month": "September 2025",
+        "date_day": "25th and 26th Thursday and Friday",
+        "details": "Technical Festival \u2013Renaissance 2025"
+    },
+    {
+        "sr_no": "21",
+        "month": "Oct-2025",
+        "date_day": "3rd   Friday",
+        "details": "Display of Third list of attendance record"
+    },
+    {
+        "sr_no": "22",
+        "month": "Oct-2025",
+        "date_day": null,
+        "details": "Submission of Monthly academic coverage Report by HoD signature"
+    },
+    {
+        "sr_no": "23",
+        "month": "Oct-2025",
+        "date_day": "6th  to 10th  Monday to Friday",
+        "details": "Online Feedback Collection-2"
+    },
+    {
+        "sr_no": "24",
+        "month": "Oct-2025",
+        "date_day": "17th Friday",
+        "details": "Project Presentation-III"
+    },
+    {
+        "sr_no": "25",
+        "month": "Oct-2025",
+        "date_day": null,
+        "details": "Last Instructional day"
+    },
+    {
+        "sr_no": "26",
+        "month": "Oct-2025",
+        "date_day": "20th  Monday",
+        "details": "Display of Final list of attendance record"
+    },
+    {
+        "sr_no": "27",
+        "month": "Oct-2025",
+        "date_day": "20th to 24th Monday \u2013 Friday",
+        "details": "Diwali Break"
+    },
+    {
+        "sr_no": "28",
+        "month": "Oct-2025",
+        "date_day": "27th to 31st Monday \u2013 Friday",
+        "details": "Test-2"
+    },
+    {
+        "sr_no": "29",
+        "month": "Nov-2025",
+        "date_day": "3rd and 4th Monday and  Tuesday",
+        "details": "Submission of Term work, Journals, IA reports etc"
+    },
+    {
+        "sr_no": "30",
+        "month": "Nov-2025",
+        "date_day": "6th to 14th Thursday to  Friday",
+        "details": "Oral/Practical /Project Examination"
+    },
+    {
+        "sr_no": "31",
+        "month": "Nov-2025",
+        "date_day": "24th November \u2013 6th December Monday to  Saturday",
+        "details": "Theory Examination SY,TY and LY (SEM III, V, VII)"
+    },
+    {
+        "sr_no": "33",
+        "month": "Dec-2025",
+        "date_day": "8th December 2025 to 2nd January 2026",
+        "details": "Internships"
+    },
+    {
+        "sr_no": "34",
+        "month": "Dec-2025",
+        "date_day": "8th December 2025 to 2nd January 2026",
+        "details": "Faculty and Student Development Programs"
+    },
+    {
+        "sr_no": "35",
+        "month": "Dec-2025",
+        "date_day": "8th Dec. to 19th Dec. (12 days)",
+        "details": "Vacation Slots"
+    },
+    {
+        "sr_no": "",
+        "month": "Dec-2025",
+        "date_day": "OR",
+        "details": null
+    },
+    {
+        "sr_no": "",
+        "month": "Dec-2025",
+        "date_day": "15th Dec. to 26th Dec. (12 days)",
+        "details": null
+    },
+    {
+        "sr_no": "36",
+        "month": "Jan-2026",
+        "date_day": "12th Monday",
+        "details": "Commencement of  AY 2025-26 (Even Semester)"
+    }
+]

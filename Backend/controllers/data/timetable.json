@@ -1,0 +1,233 @@
+[
+    {
+        "day": "Monday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "T&P"
+    },
+    {
+        "day": "Monday",
+        "start_time": "12:30",
+        "end_time": "14:30",
+        "subject": "RL",
+        "batch": "L1"
+    },
+    {
+        "day": "Monday",
+        "start_time": "14:40",
+        "end_time": "15:40",
+        "subject": "RL"
+    },
+    {
+        "day": "Monday",
+        "start_time": "15:40",
+        "end_time": "16:40",
+        "subject": "SMA"
+    },
+    {
+        "day": "Monday",
+        "start_time": "12:30",
+        "end_time": "14:30",
+        "subject": "RPA",
+        "batch": "L2"
+    },
+    {
+        "day": "Monday",
+        "start_time": "15:40",
+        "end_time": "16:40",
+        "subject": "DTI"
+    },
+    {
+        "day": "Monday",
+        "start_time": "12:30",
+        "end_time": "14:30",
+        "subject": "DTI",
+        "batch": "L3"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "09:00",
+        "end_time": "11:00",
+        "subject": "RL",
+        "batch": "L3"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "12:30",
+        "end_time": "13:30",
+        "subject": "SMA"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "13:30",
+        "end_time": "14:30",
+        "subject": "QC"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "09:00",
+        "end_time": "11:00",
+        "subject": "RPA",
+        "batch": "L1"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "PM"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "12:30",
+        "end_time": "13:30",
+        "subject": "DTI"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "13:30",
+        "end_time": "14:30",
+        "subject": "TAM"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "09:00",
+        "end_time": "11:00",
+        "subject": "SMA",
+        "batch": "L2"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "FM"
+    },
+    {
+        "day": "Tuesday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "EM"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "T&P"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "13:30",
+        "end_time": "14:30",
+        "subject": "SMA"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "14:40",
+        "end_time": "15:40",
+        "subject": "RL"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "15:40",
+        "end_time": "16:40",
+        "subject": "QC"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "12:30",
+        "end_time": "13:30",
+        "subject": "PM"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "13:30",
+        "end_time": "14:30",
+        "subject": "DTI"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "15:40",
+        "end_time": "16:40",
+        "subject": "TAM"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "12:30",
+        "end_time": "14:30",
+        "subject": "FM"
+    },
+    {
+        "day": "Wednesday",
+        "start_time": "12:30",
+        "end_time": "14:30",
+        "subject": "EM"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "12:30",
+        "end_time": "13:30",
+        "subject": "RL"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "13:30",
+        "end_time": "14:30",
+        "subject": "QC"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "14:40",
+        "end_time": "16:40",
+        "subject": "RL",
+        "batch": "L2"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "PM"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "13:30",
+        "end_time": "14:30",
+        "subject": "TAM"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "14:40",
+        "end_time": "16:40",
+        "subject": "RPA",
+        "batch": "L3"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "FM"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "14:40",
+        "end_time": "16:40",
+        "subject": "SMA",
+        "batch": "L1"
+    },
+    {
+        "day": "Thursday",
+        "start_time": "11:00",
+        "end_time": "12:00",
+        "subject": "EM"
+    },
+    {
+        "day": "Friday",
+        "start_time": "12:30",
+        "end_time": "13:30",
+        "subject": "PBL-B"
+    },
+    {
+        "day": "Friday",
+        "start_time": "13:30",
+        "end_time": "14:30",
+        "subject": "PBL-B"
+    }
+]

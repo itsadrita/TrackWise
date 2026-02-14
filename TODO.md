@@ -1,0 +1,5 @@
+- [x] Lift activities state to StudentDashboard.jsx
+- [x] Modify AddActivityForm.jsx to accept onAddActivity prop and call it on submit
+- [ ] Modify Calendar.jsx to accept activities prop and map to events
+- [ ] Update eventStyleGetter in Calendar.jsx to handle internship type
+- [ ] Test the functionality
