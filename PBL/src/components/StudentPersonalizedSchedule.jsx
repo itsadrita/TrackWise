@@ -31,7 +31,7 @@ const StudentPersonalizedSchedule = () => {
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const response = await fetch('http://localhost:5000/students/upload', {
+        const response = await fetch('http://localhost:8000/students/upload', {
           method: 'GET',
         });
 
@@ -56,26 +56,17 @@ const StudentPersonalizedSchedule = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/students/${studentId}/timetable`,
+        `http://localhost:8000/students/${studentId}/timetable`,
         { method: 'GET' }
       );
 
       if (response.ok) {
         const data = await response.json();
         setStudentData(data.student);
-
-        const classEvents = convertToCalendarEvents(data.timetable);
-        const breakEvents = getBreakEvents(classEvents);
-        const internshipSlots = data.internships || [];
-        const internshipEventsFromSlots = convertInternshipSlotsToEvents(internshipSlots);
-        const internshipHours = parseInt(data.student.internship_hours, 10) || 0;
-        const fallbackInternshipEvents = internshipSlots.length === 0 ? getInternshipEvents(internshipHours) : [];
-        setTimetableEvents([
-          ...classEvents,
-          ...breakEvents,
-          ...internshipEventsFromSlots,
-          ...fallbackInternshipEvents,
-        ]);
+        
+        // Convert timetable to calendar events
+        const events = convertToCalendarEvents(data.timetable);
+        setTimetableEvents(events);
       } else {
         setError('Failed to load student timetable');
       }
@@ -132,12 +123,12 @@ const StudentPersonalizedSchedule = () => {
           eventEnd.setHours(endHour, endMinute, 0, 0);
 
           allEvents.push({
-            id: `class-${idx}-${eventIdCounter}`,
+            id: `student-${idx}-${eventIdCounter}`,
             title: item.subject || 'Class',
             start: eventStart,
             end: eventEnd,
             resource: {
-              type: 'class',
+              type: 'student-schedule',
               subject: item.subject,
               day: item.day,
               startTime: item.start_time,
@@ -154,120 +145,11 @@ const StudentPersonalizedSchedule = () => {
     return allEvents;
   };
 
-  // Build break events for gaps between classes (same day, gap >= 10 min)
-  const getBreakEvents = (classEvents) => {
-    const breaks = [];
-    const dayKey = (d) => format(d, 'yyyy-MM-dd');
-    const eventsByDay = {};
-    classEvents.forEach((ev) => {
-      const key = dayKey(ev.start);
-      if (!eventsByDay[key]) eventsByDay[key] = [];
-      eventsByDay[key].push(ev);
-    });
-    const tenMins = 10 * 60 * 1000;
-    Object.values(eventsByDay).forEach((dayEvents) => {
-      dayEvents.sort((a, b) => a.start.getTime() - b.start.getTime());
-      for (let i = 0; i < dayEvents.length - 1; i++) {
-        const end = dayEvents[i].end.getTime();
-        const nextStart = dayEvents[i + 1].start.getTime();
-        const gap = nextStart - end;
-        if (gap >= tenMins) {
-          breaks.push({
-            id: `break-${dayKey(dayEvents[i].start)}-${i}`,
-            title: 'Break',
-            start: new Date(end),
-            end: new Date(nextStart),
-            resource: { type: 'break' },
-          });
-        }
-      }
-    });
-    return breaks;
-  };
-
-  // Convert student-added internship slots (from internships.json) to recurring calendar events
-  const convertInternshipSlotsToEvents = (internshipSlots) => {
-    if (!internshipSlots || internshipSlots.length === 0) return [];
-    const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    const today = new Date();
-    const endDate = new Date(today);
-    endDate.setMonth(endDate.getMonth() + 6);
-    const events = [];
-    let id = 0;
-    internshipSlots.forEach((slot) => {
-      const dayStr = String(slot.day || '').trim().toLowerCase();
-      const dayIndex = weekdays.indexOf(dayStr);
-      if (dayIndex === -1) return;
-      let sh = 9, sm = 0, eh = 10, em = 0;
-      if (slot.start_time) {
-        const [h, m] = String(slot.start_time).split(':').map(Number);
-        sh = h; sm = m ?? 0;
-      }
-      if (slot.end_time) {
-        const [h, m] = String(slot.end_time).split(':').map(Number);
-        eh = h; em = m ?? 0;
-      }
-      const org = slot.organization_name || 'Internship';
-      const mode = slot.mode ? ` (${slot.mode})` : '';
-      const title = `Internship: ${org}${mode}`;
-      let d = new Date(today);
-      while (d < endDate) {
-        if (d.getDay() === dayIndex) {
-          const start = new Date(d);
-          start.setHours(sh, sm, 0, 0);
-          const end = new Date(d);
-          end.setHours(eh, em, 0, 0);
-          events.push({
-            id: `internship-slot-${id++}`,
-            title,
-            start,
-            end,
-            resource: { type: 'internship' },
-          });
-        }
-        d.setDate(d.getDate() + 1);
-      }
-    });
-    return events;
-  };
-
-  // Internship blocks: every day, N hours per day (from student internship_hours) – fallback when no slots
-  const getInternshipEvents = (hoursPerDay) => {
-    if (hoursPerDay <= 0) return [];
-    const today = new Date();
-    const endDate = new Date(today);
-    endDate.setMonth(endDate.getMonth() + 6);
-    const events = [];
-    let id = 0;
-    let d = new Date(today);
-    while (d < endDate) {
-      const start = new Date(d);
-      start.setHours(9, 0, 0, 0);
-      const end = new Date(d);
-      end.setHours(9 + hoursPerDay, 0, 0, 0);
-      events.push({
-        id: `internship-${id++}`,
-        title: `Internship (${hoursPerDay} hrs)`,
-        start,
-        end,
-        resource: { type: 'internship' },
-      });
-      d.setDate(d.getDate() + 1);
-    }
-    return events;
-  };
-
   const eventStyleGetter = (event) => {
-    const type = event.resource?.type || 'class';
-    const colors = {
-      class: { backgroundColor: '#06b6d4', color: '#fff' },
-      internship: { backgroundColor: '#dc2626', color: '#fff' },
-      break: { backgroundColor: '#9ca3af', color: '#fff' },
-    };
-    const c = colors[type] || colors.class;
     const style = {
-      ...c,
+      backgroundColor: '#06b6d4',
       borderRadius: '6px',
+      color: '#fff',
       border: '1px solid rgba(0,0,0,0.1)',
       padding: '2px 6px',
       fontSize: '0.85em',
@@ -322,26 +204,6 @@ const StudentPersonalizedSchedule = () => {
                 <p className="text-xs text-cyan-600 font-semibold">Course</p>
                 <p className="text-sm font-medium text-gray-900">{studentData.course}</p>
               </div>
-              <div>
-                <p className="text-xs text-cyan-600 font-semibold">Committee</p>
-                <p className="text-sm font-medium text-gray-900">
-                  {studentData.committee ? (
-                    <span className="inline-block bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">
-                      {studentData.committee}
-                    </span>
-                  ) : (
-                    '—'
-                  )}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-cyan-600 font-semibold">Internship (hrs/day)</p>
-                <p className="text-sm font-medium text-gray-900">
-                  {studentData.internship_hours != null && studentData.internship_hours !== ''
-                    ? studentData.internship_hours
-                    : '0'}
-                </p>
-              </div>
             </div>
 
             {/* Subjects */}
@@ -372,23 +234,9 @@ const StudentPersonalizedSchedule = () => {
       {/* Calendar View */}
       {studentData && timetableEvents.length > 0 && (
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-xl font-bold mb-2">
+          <h3 className="text-xl font-bold mb-4">
             {studentData.name}'s Class Schedule (6 Months)
           </h3>
-          <p className="text-sm text-gray-600 mb-4 flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block w-3 h-3 rounded bg-[#06b6d4]"></span>
-              Classes
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block w-3 h-3 rounded bg-[#dc2626]"></span>
-              Internship
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block w-3 h-3 rounded bg-[#9ca3af]"></span>
-              Break
-            </span>
-          </p>
           <div style={{ height: 600 }}>
             <BigCalendar
               localizer={localizer}
@@ -407,7 +255,7 @@ const StudentPersonalizedSchedule = () => {
       {studentData && timetableEvents.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
           <p className="text-blue-800 font-medium">
-            No classes or internship hours for this student.
+            No classes found for this student's selected subjects.
           </p>
         </div>
       )}

@@ -1,10 +1,12 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 from flask_restful import Api, Resource
 from flask_cors import CORS
 from exc import extract_excel, extract_calendar_with_gemini, extract_timetable_from_excel, extract_students_from_excel
 import pandas as pd
 import os
 import json
+import logging
+import requests
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -14,15 +16,285 @@ import pytesseract
 from pdf2image import convert_from_bytes
 from PIL import Image
 
+from utils.firebase_client import get_firestore_client
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
 api = Api(app)
 
-STUDENT_FILE = "data/students.json"
-INTERNSHIP_FILE = "data/internships.json"
-
 load_dotenv()
+
+# 🔐 Hardcoded WhatsApp Verify Token
+VERIFY_TOKEN = "my_secure_webhook_token_2025"
+
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+
+def _get_db():
+    """Lazily create Firestore client (requires FIREBASE_SERVICE_ACCOUNT_PATH)."""
+    return get_firestore_client()
+
+
+def _safe_doc_id(value, fallback):
+    v = str(value).strip() if value is not None else ""
+    return v if v else str(fallback)
+
+
+def _fs_get_all(collection_name: str):
+    docs = _get_db().collection(collection_name).stream()
+    items = []
+    for d in docs:
+        data = d.to_dict() or {}
+        # keep the document id around for debugging/traceability
+        data.setdefault("_id", d.id)
+        items.append(data)
+    return items
+
+
+def _fs_set_many(collection_name: str, items: list, id_key: str | None = None):
+    db = _get_db()
+    col = db.collection(collection_name)
+    batch = db.batch()
+    ops = 0
+
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            continue
+        doc_id = _safe_doc_id(item.get(id_key), idx) if id_key else str(idx)
+        ref = col.document(doc_id)
+        batch.set(ref, item)
+        ops += 1
+        if ops >= 450:
+            batch.commit()
+            batch = db.batch()
+            ops = 0
+
+    if ops:
+        batch.commit()
+
+
+def _fs_set_one(collection_name: str, doc_id: str, data: dict):
+    _get_db().collection(collection_name).document(str(doc_id)).set(data)
+
+# ==================== WhatsApp Webhook (Simple Version) ====================
+
+# ✅ GET → Verification
+@app.route("/webhook", methods=["GET"])
+def verify():
+    mode = request.args.get("hub.mode")
+    token = request.args.get("hub.verify_token")
+    challenge = request.args.get("hub.challenge")
+    
+    logger.info(f"🔍 Webhook Verification Request")
+    logger.info(f"   Mode: {mode}")
+    logger.info(f"   Token received: {token}")
+    logger.info(f"   Token expected: {VERIFY_TOKEN}")
+
+    if mode == "subscribe" and token == VERIFY_TOKEN:
+        logger.info("✅ WEBHOOK VERIFIED!")
+        return challenge, 200
+    else:
+        logger.warning("❌ VERIFICATION FAILED")
+        return jsonify({"error": "Forbidden"}), 403
+
+
+# ✅ POST → Receive messages
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    data = request.get_json()
+    print(f"\n\n{'='*60}")
+    print(f"📩 WEBHOOK RECEIVED AT {os.popen('date').read().strip()}")
+    print(f"Data: {json.dumps(data, indent=2)}")
+    print(f"{'='*60}\n")
+    
+    try:
+        # Extract message details
+        message_obj = data.get("entry", [{}])[0].get("changes", [{}])[0].get("value", {}).get("messages", [{}])[0]
+        
+        if not message_obj:
+            print("✓ Status update (no message)")
+            return jsonify({"status": "ok"}), 200
+        
+        sender_phone = message_obj.get("from")
+        message_text = message_obj.get("text", {}).get("body", "")
+        
+        print(f"\n💬 MESSAGE RECEIVED FROM {sender_phone}")
+        print(f"   Text: {message_text}")
+        
+        if not message_text:
+            return jsonify({"status": "ok"}), 200
+        
+        # Generate response based on message
+        response_text = generate_bot_response(message_text)
+        print(f"   Bot Response: {response_text}")
+        
+        # Send response back
+        result = send_custom_message(sender_phone, response_text)
+        print(f"   Send Status: {'✅ SUCCESS' if result else '❌ FAILED'}\n")
+        
+        return jsonify({"status": "ok"}), 200
+        
+    except Exception as e:
+        print(f"\n❌ ERROR: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"status": "ok"}), 200
+
+
+def generate_bot_response(user_message):
+    """Generate response based on user message"""
+    msg = user_message.lower().strip()
+    
+    if "hello" in msg or "hi" in msg:
+        return "Hello! 👋 Welcome to our service. Type 'help' for commands."
+    
+    elif "schedule" in msg or "timetable" in msg:
+        return "📅 Please provide your student ID to view your schedule."
+    
+    elif "assignment" in msg:
+        return "📝 Please provide your student ID to view your assignments."
+    
+    elif "help" in msg:
+        return (
+            "📚 Available commands:\n"
+            "• schedule - View your timetable\n"
+            "• assignment - Check assignments\n"
+            "• help - Show this menu"
+        )
+    
+    else:
+        return "I didn't understand that. Type 'help' for commands."
+
+
+def send_custom_message(phone_number, message_text):
+    """Send a custom text message via WhatsApp API"""
+    try:
+        access_token = os.getenv("ACCESS_TOKEN")
+        phone_id = os.getenv("PHONE_NUMBER_ID")
+        version = os.getenv("VERSION", "v22.0")
+        
+        url = f"https://graph.facebook.com/{version}/{phone_id}/messages"
+        
+        headers = {
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "messaging_product": "whatsapp",
+            "to": phone_number,
+            "type": "text",
+            "text": {
+                "preview_url": False,
+                "body": message_text
+            }
+        }
+        
+        response = requests.post(url, json=payload, headers=headers)
+        
+        if response.status_code == 200:
+            logger.info(f"✅ Response sent to {phone_number}")
+            return True
+        else:
+            logger.error(f"❌ Failed to send: {response.status_code} - {response.text}")
+            return False
+            
+    except Exception as e:
+        logger.error(f"Error sending message: {str(e)}")
+        return False
+
+# ==================== End WhatsApp Webhook ===================
+
+# -------------------- Helper Function: Auto-assign Students to Assignment --------------------
+def auto_assign_students_to_assignment(subject, assignment_type, batch, assignment_id):
+    """
+    Auto-assign students to assignment based on:
+    - Subject: students must be enrolled in the subject
+    - Type: lecture (all students with subject) or lab (students with matching batch)
+    - Batch: L1, L2, L3, or ALL (for labs)
+    Returns list of assigned student IDs
+    """
+    try:
+        students = _fs_get_all("students")
+        
+        assigned_students = []
+        
+        for student in students:
+            student_subjects = student.get("subjects_enrolled", [])
+            student_batch = student.get("batch", "")
+            
+            # Check if student is enrolled in the subject
+            if subject not in student_subjects:
+                continue
+            
+            # For lecture: assign all students with subject
+            if assignment_type.lower() == "lecture":
+                assigned_students.append(student.get("student_id"))
+            
+            # For lab: check batch matching
+            elif assignment_type.lower() == "lab":
+                if batch.upper() == "ALL":
+                    # Assign to all students with subject
+                    assigned_students.append(student.get("student_id"))
+                elif student_batch.upper() == batch.upper():
+                    # Assign only to students with matching batch
+                    assigned_students.append(student.get("student_id"))
+        
+        return assigned_students
+    
+    except Exception as e:
+        print(f"Error auto-assigning students: {str(e)}")
+        return []
+
+# -------------------- Helper Function: Create Student Groups --------------------
+def create_student_groups():
+    """Create and save student groups based on committee and subjects"""
+    try:
+        students = _fs_get_all("students")
+        
+        # Create groups: key is (committee, tuple of sorted subjects)
+        groups = {}
+        
+        for student in students:
+            committee = student.get("committee", "Unknown")
+            subjects = tuple(sorted(student.get("subjects_enrolled", [])))
+            
+            # Create group key
+            group_key = f"{committee}|{','.join(subjects)}"
+            
+            if group_key not in groups:
+                groups[group_key] = {
+                    "committee": committee,
+                    "subjects": list(subjects),
+                    "students": []
+                }
+            
+            groups[group_key]["students"].append({
+                "student_id": student.get("student_id"),
+                "name": student.get("name"),
+                "batch": student.get("batch"),
+                "year": student.get("year"),
+                "course": student.get("course")
+            })
+        
+        groups_list = list(groups.values())
+
+        # Persist groups to Firestore
+        _fs_set_many("groups", groups_list, id_key=None)
+        
+        return groups_list
+    
+    except Exception as e:
+        print(f"Error creating student groups: {str(e)}")
+        return None
+
 # -------------------- Calendar Upload API --------------------
 class CalendarUpload(Resource):
 
@@ -33,15 +305,14 @@ class CalendarUpload(Resource):
         file = request.files["file"]
         filename = file.filename.lower()
 
-        os.makedirs("data", exist_ok=True)
-        calendar_file = "data/calendar.json"
+        # Store in Firestore collection: "calendar"
 
         # -------- EXCEL FLOW (UNCHANGED) --------
         if filename.endswith((".xls", ".xlsx")):
             structured_calendar = extract_excel(file)
-
-            with open(calendar_file, "w") as f:
-                json.dump(structured_calendar, f, indent=4)
+            _fs_set_many("calendar", structured_calendar, id_key="sr_no")
+            
+            create_student_groups()
 
             return {
                 "status": "success",
@@ -59,9 +330,9 @@ class CalendarUpload(Resource):
                         text += page.extract_text() + "\n"
 
             structured_calendar = extract_calendar_with_gemini(text)
-
-            with open(calendar_file, "w") as f:
-                json.dump(structured_calendar, f, indent=4)
+            _fs_set_many("calendar", structured_calendar, id_key="sr_no")
+            
+            create_student_groups()
 
             return {
                 "status": "success",
@@ -78,15 +349,8 @@ class CalendarUpload(Resource):
 
 
     def get(self):
-        """Retrieve calendar data from stored JSON file"""
-        calendar_file = "data/calendar.json"
-
-        if not os.path.exists(calendar_file):
-            return {"error": "No calendar data found", "calendar": []}, 200
-
         try:
-            with open(calendar_file, "r") as f:
-                calendar_data = json.load(f)
+            calendar_data = _fs_get_all("calendar")
 
             return {
                 "status": "success",
@@ -113,15 +377,12 @@ class TimetableUpload(Resource):
         if not file.filename.lower().endswith((".xls", ".xlsx")):
             return {"error": "Only Excel files supported"}, 400
 
-        os.makedirs("data", exist_ok=True)
-        timetable_file = "data/timetable.json"
-
         try:
             # 🔥 USE YOUR FUNCTION HERE
             timetable_data = extract_timetable_from_excel(file)
-
-            with open(timetable_file, "w") as f:
-                json.dump(timetable_data, f, indent=4)
+            _fs_set_many("timetable", timetable_data, id_key=None)
+            
+            create_student_groups()
 
             return {
                 "status": "success",
@@ -136,19 +397,8 @@ class TimetableUpload(Resource):
 
 
     def get(self):
-
-        timetable_file = "data/timetable.json"
-
-        if not os.path.exists(timetable_file):
-            return {
-                "status": "success",
-                "records": 0,
-                "timetable": []
-            }, 200
-
         try:
-            with open(timetable_file, "r") as f:
-                timetable_data = json.load(f)
+            timetable_data = _fs_get_all("timetable")
 
             return {
                 "status": "success",
@@ -175,13 +425,11 @@ class StudentUpload(Resource):
             return {"error": "Only Excel files (.xls, .xlsx) are supported"}, 400
 
         try:
-            os.makedirs("data", exist_ok=True)
-            
             # Extract student data from Excel using the extraction function
             students = extract_students_from_excel(file)
-
-            with open(STUDENT_FILE, "w") as f:
-                json.dump(students, f, indent=4)
+            _fs_set_many("students", students, id_key="student_id")
+            
+            create_student_groups()
 
             return {
                 "status": "success",
@@ -193,13 +441,8 @@ class StudentUpload(Resource):
             return {"error": f"Failed to extract students: {str(e)}"}, 400
 
     def get(self):
-        """Retrieve all students from students.json"""
-        if not os.path.exists(STUDENT_FILE):
-            return {"error": "No students data found", "students": []}, 200
-
         try:
-            with open(STUDENT_FILE, "r") as f:
-                students = json.load(f)
+            students = _fs_get_all("students")
 
             return {
                 "status": "success",
@@ -211,84 +454,13 @@ class StudentUpload(Resource):
             return {"error": str(e), "students": []}, 500
 
 
-# -------------------- Internship Timings API (student-added, stored in JSON) --------------------
-def _load_internships():
-    if not os.path.exists(INTERNSHIP_FILE):
-        return []
-    try:
-        with open(INTERNSHIP_FILE, "r") as f:
-            return json.load(f)
-    except Exception:
-        return []
-
-
-def _save_internships(data):
-    os.makedirs("data", exist_ok=True)
-    with open(INTERNSHIP_FILE, "w") as f:
-        json.dump(data, f, indent=2)
-
-
-class InternshipList(Resource):
-    def get(self):
-        """List all internship entries, optionally filtered by student_id."""
-        internships = _load_internships()
-        student_id = request.args.get("student_id")
-        if student_id is not None:
-            internships = [i for i in internships if i.get("student_id") == student_id]
-        return {"status": "success", "internships": internships, "records": len(internships)}, 200
-
-    def post(self):
-        """Add internship timings. Body: student_id, day (single) or days (list), start_time, end_time, organization_name, mode."""
-        data = request.get_json(force=True, silent=True) or {}
-        student_id = data.get("student_id")
-        start_time = data.get("start_time")
-        end_time = data.get("end_time")
-        organization_name = data.get("organization_name", "").strip()
-        mode = (data.get("mode") or "").strip().lower()
-        if mode and mode not in ("online", "offline", "hybrid"):
-            mode = "offline"
-        if not student_id or not start_time or not end_time:
-            return {"error": "student_id, start_time, end_time are required"}, 400
-        days = data.get("days")
-        if isinstance(days, list) and len(days) > 0:
-            days = [str(d).strip() for d in days if d]
-        else:
-            single = data.get("day")
-            days = [str(single).strip()] if single else []
-        if not days:
-            return {"error": "At least one day is required (use 'day' or 'days')"}, 400
-        internships = _load_internships()
-        max_id = max([int(i.get("id", 0)) for i in internships] + [0])
-        added = []
-        for day in days:
-            max_id += 1
-            entry = {
-                "id": str(max_id),
-                "student_id": str(student_id),
-                "day": day,
-                "start_time": str(start_time).strip(),
-                "end_time": str(end_time).strip(),
-                "organization_name": organization_name,
-                "mode": mode or "offline",
-                "type": "internship",
-            }
-            internships.append(entry)
-            added.append(entry)
-        _save_internships(internships)
-        return {"status": "success", "internships": added, "records": len(added), "message": f"Added {len(added)} internship timing(s)"}, 201
-
-
 # -------------------- Student Personalized Timetable API --------------------
 class StudentPersonalTimetable(Resource):
     def get(self, student_id):
         """Get personalized timetable for a student based on their subjects and batch"""
         try:
             # Read student data
-            if not os.path.exists(STUDENT_FILE):
-                return {"error": "No students data found"}, 404
-
-            with open(STUDENT_FILE, "r") as f:
-                students = json.load(f)
+            students = _fs_get_all("students")
 
             # Find the student
             student = next((s for s in students if s["student_id"] == student_id), None)
@@ -296,12 +468,7 @@ class StudentPersonalTimetable(Resource):
                 return {"error": f"Student {student_id} not found"}, 404
 
             # Read timetable data
-            timetable_file = "data/timetable.json"
-            if not os.path.exists(timetable_file):
-                return {"error": "No timetable data found"}, 404
-
-            with open(timetable_file, "r") as f:
-                full_timetable = json.load(f)
+            full_timetable = _fs_get_all("timetable")
 
             # Filter timetable to only include student's subjects with batch-aware filtering
             student_subjects = student.get("subjects_enrolled", [])
@@ -324,10 +491,6 @@ class StudentPersonalTimetable(Resource):
                         # No batch label in timetable entry (regular lecture/session)
                         student_timetable.append(item)
 
-            # Include student-added internship timings from internships.json
-            all_internships = _load_internships()
-            student_internships = [i for i in all_internships if i.get("student_id") == student_id]
-
             return {
                 "status": "success",
                 "student": {
@@ -336,38 +499,182 @@ class StudentPersonalTimetable(Resource):
                     "year": student.get("year", "3rd Year"),
                     "course": student.get("course", "B.Tech CSE"),
                     "batch": student_batch,
-                    "subjects_enrolled": student_subjects,
-                    "committee": student.get("committee", ""),
-                    "internship_hours": student.get("internship_hours", "0")
+                    "subjects_enrolled": student_subjects
                 },
                 "timetable": student_timetable,
-                "internships": student_internships,
                 "records": len(student_timetable)
             }, 200
 
         except Exception as e:
             return {"error": str(e)}, 500
-# Root route — avoid 404 when visiting base URL
-@app.route("/")
-def index():
-    return {
-        "message": "TrackWise API",
-        "endpoints": {
-            "calendar": "/calendar/upload (GET, POST)",
-            "timetable": "/timetable/upload (GET, POST)",
-            "students": "/students/upload (GET, POST)",
-            "student_timetable": "/students/<student_id>/timetable (GET)",
-            "internships": "/internships (GET, POST)",
-        },
-    }, 200
+# -------------------- Student Grouping API --------------------
+class StudentGrouping(Resource):
+    def get(self):
+        """Retrieve pre-calculated student groups by committee and subjects"""
+        try:
+            groups = _fs_get_all("groups")
+            
+            # Calculate total students
+            total_students = sum(len(group["students"]) for group in groups)
+            
+            return {
+                "status": "success",
+                "total_groups": len(groups),
+                "total_students": total_students,
+                "groups": groups
+            }, 200
+
+        except Exception as e:
+            return {"error": str(e), "groups": {}}, 500
+
+
+# -------------------- Assignment Management API --------------------
+class AssignmentCreate(Resource):
+    def post(self):
+        """Create a new assignment/submission task"""
+        try:
+            data = request.get_json()
+            
+            # Validate required fields
+            required_fields = ["subject", "type", "deadline", "description", "teacher_name"]
+            if not all(field in data for field in required_fields):
+                return {"error": "Missing required fields"}, 400
+            
+            subject = data.get("subject")
+            assignment_type = data.get("type")  # "lecture" or "lab"
+            batch = data.get("batch", "ALL")  # L1, L2, L3, or ALL
+            deadline = data.get("deadline")
+            description = data.get("description")
+            teacher_name = data.get("teacher_name")
+            
+            # Validate type
+            if assignment_type.lower() not in ["lecture", "lab"]:
+                return {"error": "Type must be 'lecture' or 'lab'"}, 400
+            
+            # Generate assignment ID
+            assignment_id = f"assign_{int(os.times()[4])}"
+            
+            # Auto-assign students
+            assigned_students = auto_assign_students_to_assignment(
+                subject, assignment_type, batch, assignment_id
+            )
+            
+            # Create assignment object
+            assignment = {
+                "assignment_id": assignment_id,
+                "subject": subject,
+                "type": assignment_type,
+                "batch": batch,
+                "deadline": deadline,
+                "description": description,
+                "teacher_name": teacher_name,
+                "assigned_students": assigned_students,
+                "created_at": str(os.times()[4])
+            }
+            
+            # Save assignment
+            _fs_set_one("assignments", assignment_id, assignment)
+            
+            return {
+                "status": "success",
+                "assignment_id": assignment_id,
+                "assigned_to": len(assigned_students),
+                "assignment": assignment
+            }, 201
+        
+        except Exception as e:
+            return {"error": str(e)}, 500
+    
+    def get(self):
+        """Get all assignments (teacher view)"""
+        try:
+            assignments = _fs_get_all("assignments")
+            
+            return {
+                "status": "success",
+                "total": len(assignments),
+                "assignments": assignments
+            }, 200
+        
+        except Exception as e:
+            return {"error": str(e)}, 500
+
+
+class StudentNudges(Resource):
+    def get(self, student_id):
+        """Get all nudges for a student (pending + upcoming assignments)"""
+        try:
+            # Check if student exists
+            students = _fs_get_all("students")
+            
+            student = next((s for s in students if s["student_id"] == student_id), None)
+            if not student:
+                return {"error": f"Student {student_id} not found"}, 404
+            
+            # Load assignments
+            assignments = _fs_get_all("assignments")
+            
+            # Filter assignments for this student
+            student_nudges = []
+            for assignment in assignments:
+                if student_id in assignment.get("assigned_students", []):
+                    # Add assignment status: pending or upcoming
+                    from datetime import datetime
+                    try:
+                        # Handle datetime-local format (YYYY-MM-DDTHH:mm)
+                        deadline_str = assignment["deadline"].replace('T', ' ')
+                        deadline = datetime.fromisoformat(deadline_str)
+                    except (ValueError, AttributeError):
+                        # Fallback for other formats
+                        deadline = datetime.now()
+                    
+                    now = datetime.now()
+                    
+                    if now > deadline:
+                        status = "overdue"
+                    elif (deadline - now).days == 0:
+                        status = "due_today"
+                    else:
+                        status = "upcoming"
+                    
+                    student_nudges.append({
+                        "assignment_id": assignment["assignment_id"],
+                        "subject": assignment["subject"],
+                        "type": assignment["type"],
+                        "batch": assignment["batch"],
+                        "deadline": assignment["deadline"],
+                        "description": assignment["description"],
+                        "teacher_name": assignment["teacher_name"],
+                        "status": status
+                    })
+            
+            # Sort by deadline (upcoming first, then overdue)
+            student_nudges.sort(
+                key=lambda x: (x["status"] == "overdue", x["deadline"]),
+                reverse=False
+            )
+            
+            return {
+                "status": "success",
+                "student_id": student_id,
+                "student_name": student.get("name"),
+                "total_nudges": len(student_nudges),
+                "nudges": student_nudges
+            }, 200
+        
+        except Exception as e:
+            return {"error": str(e)}, 500
+
 
 api.add_resource(CalendarUpload, "/calendar/upload")
 api.add_resource(StudentUpload, "/students/upload")
 api.add_resource(StudentPersonalTimetable, "/students/<string:student_id>/timetable")
 api.add_resource(TimetableUpload, "/timetable/upload")
-api.add_resource(InternshipList, "/internships")
-
+api.add_resource(StudentGrouping, "/students/groups")
+api.add_resource(AssignmentCreate, "/assignments")
+api.add_resource(StudentNudges, "/students/<string:student_id>/nudges")
 
 # -------------------- App Runner --------------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    logger.info("🚀 Starting Flask app with WhatsApp Webhook support...")
+    app.run(debug=True, port=8000)

@@ -45,7 +45,7 @@ const TimetableUploadDropzone = ({ onUploadSuccess = () => {} }) => {
       formData.append('file', file);
 
       // Upload to backend
-      const response = await fetch('http://localhost:5000/timetable/upload', {
+      const response = await fetch('http://localhost:8000/timetable/upload', {
         method: 'POST',
         body: formData,
       });

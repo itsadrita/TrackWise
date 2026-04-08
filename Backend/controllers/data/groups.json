@@ -1,0 +1,684 @@
+[
+    {
+        "committee": "IEEE",
+        "subjects": [
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "SMA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "1",
+                "name": "AAGE DEVANSH NARENDRA RUPALI",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "4",
+                "name": "BENDALE GARGI REVANAND NIRMALA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "7",
+                "name": "BUDHADEO CHANCHAL NITIN USHA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "23",
+                "name": "KALE SARA VINOD SHILPA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "25",
+                "name": "KONIDALA SHREYAS DAMODAR PALLAVI",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "41",
+                "name": "YADAV ARYAN SANTOSH ANITA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "CSI",
+        "subjects": [
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "SMA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "2",
+                "name": "AMBADE SULAXAN SUSHIL SANJANA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "11",
+                "name": "CHILIVERI NIKSHITA GANGADHAR AHALYA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "22",
+                "name": "JOGI KRISHNA AJAY RITA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "26",
+                "name": "LAD ANSH NARENDRA DIXITA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "28",
+                "name": "NAR SARTHAK VIKAS VIDYA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "30",
+                "name": "PARAB YASH AJAY ASHWINI",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "45",
+                "name": "GOHIL HARSH KALPESH DARSHANA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "SC",
+        "subjects": [
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "SMA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "3",
+                "name": "BANKAR OM PRABHAKAR VAISHALI",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "24",
+                "name": "KANDARPA TARUN K V R NAGESH ROHINI",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "36",
+                "name": "SUTAR HARSHADA SURESH VAIJAYANTI",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "S4DS",
+        "subjects": [
+            "EM",
+            "PBL",
+            "QC",
+            "RL",
+            "RPA",
+            "SMA"
+        ],
+        "students": [
+            {
+                "student_id": "5",
+                "name": "BHAVSAR PRATHAM PIYUSH RIPAL",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IEEE",
+        "subjects": [
+            "EM",
+            "PBL",
+            "QC",
+            "RL",
+            "RPA",
+            "SMA"
+        ],
+        "students": [
+            {
+                "student_id": "6",
+                "name": "BIRNALE RIYA ABHAYKUMAR MANISHA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "15",
+                "name": "DHURI SAKSHI SUNIL SUNITA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "20",
+                "name": "ILAKE ARYAN EKNATH SADHANA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "35",
+                "name": "SOMAVANSHI AASTHA MAHESH SANGEETA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IOT",
+        "subjects": [
+            "EM",
+            "PBL",
+            "QC",
+            "RL",
+            "RPA",
+            "SMA"
+        ],
+        "students": [
+            {
+                "student_id": "8",
+                "name": "CHAUDHARY SWAR RAJEEVKUMAR ANAMIKA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "13",
+                "name": "DANGE AVANI SAGAR MADHAVI",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "21",
+                "name": "JAIN ASHIKA RAKESH KAVITA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "27",
+                "name": "MOMIN SAIZ IMTIYAJALI SAMINABAHEN",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IOT",
+        "subjects": [
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "SMA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "9",
+                "name": "CHHEDA DIVIT CHETAN KAVITA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "48",
+                "name": "KARELIA SMIT BRIJESH SHEETAL",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "S4DS",
+        "subjects": [
+            "DTI",
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "10",
+                "name": "CHHEDA KHUSH MUKESH HEMLATA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "31",
+                "name": "PATEL BHARGAV YOGESH SMITA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "40",
+                "name": "VORA PURVA KIRIT PRITI",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "42",
+                "name": "BANERJEE ADRITA ABHIJIT KRISHNA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "43",
+                "name": "DEDHIA JHALAK MEHULA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "51",
+                "name": "NARKHEDE PRANAV KISHOR KAVITA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "52",
+                "name": "PANCHAL HEER RAJESH PRITI",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "53",
+                "name": "PANCHAL KINJAL HASMUKH REEMA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IETE",
+        "subjects": [
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "SMA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "12",
+                "name": "CHURI HARSHITA MANOJ VARSHA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "19",
+                "name": "GUJRATHI VARSHA RAJU VELTINA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "29",
+                "name": "PANCHAL BHAVIN RAJESH HEENA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "61",
+                "name": "SHARMA ANSH HEMENDRA SANGITA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "62",
+                "name": "SONAWANE RAJVARDHAN KIRAN KUMUDINI",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "63",
+                "name": "UPADHYAY RISHI JAYESH JIGNASHA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "64",
+                "name": "ZOPE SAGAR NITIN MANISHA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "CSI",
+        "subjects": [
+            "DTI",
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "14",
+                "name": "DHANAK RAHUL DHARMESH JAGRUTI",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "17",
+                "name": "GAMI ARYA RAMESHCHANDRA JASHODA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "47",
+                "name": "JOSHI BHARGAVI KEDAR YAMINI",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "SC",
+        "subjects": [
+            "DTI",
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "16",
+                "name": "DUBEY DURGESHKUMAR GANESH VITTAN",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "S4DS",
+        "subjects": [
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "SMA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "18",
+                "name": "GANDHI MANAV RAJAN NISHA",
+                "batch": "L1",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "33",
+                "name": "PAREKH VRUNDA TEJAS SONAL",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "54",
+                "name": "PANDEY AAKASH GORAKHNATH RANJU",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "55",
+                "name": "PATEL JINAY DEEPAK BHARTI",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "56",
+                "name": "PATEL NIRAV JITENDRA RITA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "57",
+                "name": "PATEL SAGAR HARKHA NAVAL BEN",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "58",
+                "name": "POONAWALA KUMAIL HUSEINI FARIDA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "59",
+                "name": "SAHU SIDHESH SANJAY SNEHALATA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IEEE",
+        "subjects": [
+            "DTI",
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "32",
+                "name": "PATIL ROHIT VIKAS SUVARNA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "49",
+                "name": "KASODARIYA NIRMIT KISHOR HARSHA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "CSI",
+        "subjects": [
+            "EM",
+            "PBL",
+            "QC",
+            "RL",
+            "RPA",
+            "SMA"
+        ],
+        "students": [
+            {
+                "student_id": "34",
+                "name": "RATHOD KAJAL PURSHOTTAM KANCHAN",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "39",
+                "name": "TRIVEDI HARITAKSHI JIGNESH KRISHNA",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IEEE",
+        "subjects": [
+            "DTI",
+            "EM",
+            "PBL",
+            "QC",
+            "RL",
+            "RPA"
+        ],
+        "students": [
+            {
+                "student_id": "37",
+                "name": "TADWALKAR SARTHAK TRIVIKRAM SONALI",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "SC",
+        "subjects": [
+            "EM",
+            "PBL",
+            "QC",
+            "RL",
+            "RPA",
+            "SMA"
+        ],
+        "students": [
+            {
+                "student_id": "38",
+                "name": "THAKKAR KSHITIJ HARSHAD RAKHI",
+                "batch": "L2",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IETE",
+        "subjects": [
+            "DTI",
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "44",
+                "name": "GANATRA RAHUL JIGNESH POONAM",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "46",
+                "name": "GUPTA SHREYASH AVINASH KAMINI",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            },
+            {
+                "student_id": "60",
+                "name": "SENGUPTA ANIRUDDH N S LAKSHMI SENGUPTA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    },
+    {
+        "committee": "IOT",
+        "subjects": [
+            "DTI",
+            "EM",
+            "PBL",
+            "RL",
+            "RPA",
+            "TAM"
+        ],
+        "students": [
+            {
+                "student_id": "50",
+                "name": "MISTRY KEYUR MONISH SANGEETA",
+                "batch": "L3",
+                "year": "LY",
+                "course": "AIDS"
+            }
+        ]
+    }
+]

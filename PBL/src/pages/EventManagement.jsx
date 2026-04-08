@@ -1,187 +1,268 @@
-import React, { useState } from 'react';
-import CalendarUploadDropzone from '../components/CalendarUploadDropzone';
+import React, { useState, useEffect } from 'react';
+import AppLayout from '../components/layout/AppLayout';
+import Card from '../components/ui/Card';
+import Button from '../components/ui/Button';
 
 const EventManagement = () => {
-  const [eventData, setEventData] = useState({
-    title: '',
-    type: 'assignment',
-    date: '',
-    time: '',
+  const [assignmentData, setAssignmentData] = useState({
+    subject: '',
+    type: 'lecture',
+    batch: 'ALL',
+    deadline: '',
     description: '',
-    isRecurring: false,
-    isImportant: false,
-    file: null
+    teacher_name: 'Teacher'
   });
 
-  const handleSubmit = (e) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState('');
+  const [subjects, setSubjects] = useState([]);
+  const [loadingSubjects, setLoadingSubjects] = useState(true);
+
+  useEffect(() => {
+    const fetchSubjects = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/students/upload', {
+          method: 'GET'
+        });
+        const data = await response.json();
+
+        if (data.students && Array.isArray(data.students)) {
+          // Extract unique subjects from all students
+          const uniqueSubjects = new Set();
+          data.students.forEach(student => {
+            student.subjects_enrolled?.forEach(subject => {
+              uniqueSubjects.add(subject);
+            });
+          });
+          setSubjects(Array.from(uniqueSubjects).sort());
+        }
+      } catch (error) {
+        console.error('Error fetching subjects:', error);
+      } finally {
+        setLoadingSubjects(false);
+      }
+    };
+
+    fetchSubjects();
+  }, []);
+
+  const handleAssignmentChange = (e) => {
+    const { name, value } = e.target;
+    setAssignmentData({
+      ...assignmentData,
+      [name]: value
+    });
+  };
+
+  const handleAssignmentSubmit = async (e) => {
     e.preventDefault();
-    // TODO: Implement event creation logic
-    console.log('Event data:', eventData);
-  };
+    setSubmitting(true);
+    setSubmitMessage('');
 
-  const handleChange = (e) => {
-    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    setEventData({
-      ...eventData,
-      [e.target.name]: value
-    });
-  };
+    try {
+        const response = await fetch('http://localhost:8000/assignments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(assignmentData)
+      });
 
-  const handleFileChange = (e) => {
-    setEventData({
-      ...eventData,
-      file: e.target.files[0]
-    });
+      const data = await response.json();
+
+      if (response.ok) {
+        setSubmitMessage(`✓ Assignment created successfully! Assigned to ${data.assigned_to} students.`);
+        setAssignmentData({
+          subject: '',
+          type: 'lecture',
+          batch: 'ALL',
+          deadline: '',
+          description: '',
+          teacher_name: 'Teacher'
+        });
+      } else {
+        setSubmitMessage(`✗ Error: ${data.error}`);
+      }
+    } catch (error) {
+      setSubmitMessage(`✗ Failed to create assignment: ${error.message}`);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4">
+    <AppLayout>
+      <div className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Calendar Upload Section */}
-          <div className="lg:col-span-3 bg-white rounded-lg shadow p-6">
-            <h2 className="text-2xl font-bold mb-2">Upload Academic Calendar</h2>
-            <p className="text-gray-600 mb-4 text-sm">
-              Upload an Excel file containing your academic calendar events. The system will extract and display all events on your calendar.
-            </p>
-            <CalendarUploadDropzone onUploadSuccess={() => {
-              // Optional: Show success message or refresh
-            }} />
-          </div>
+          {/* Create Assignment Section */}
+          <Card className="lg:col-span-2">
+            <h2 className="text-2xl font-bold mb-6 text-slate-900">
+              Create Assignment / Submission
+            </h2>
 
-          {/* Create New Event Section */}
-          <div className="lg:col-span-2 bg-white rounded-lg shadow p-6">
-            <h2 className="text-2xl font-bold mb-6">Create New Event</h2>
-            
-            <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Title</label>
-              <input
-                type="text"
-                name="title"
-                required
-                value={eventData.title}
-                onChange={handleChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Type</label>
-              <select
-                name="type"
-                value={eventData.type}
-                onChange={handleChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-              >
-                <option value="assignment">Assignment</option>
-                <option value="lab">Lab</option>
-                <option value="exam">Exam</option>
-                <option value="extracurricular">Extracurricular</option>
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={handleAssignmentSubmit} className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700">Date</label>
-                <input
-                  type="date"
-                  name="date"
-                  required
-                  value={eventData.date}
-                  onChange={handleChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                />
+                <label className="block text-sm font-medium text-gray-700">
+                  Subject *
+                </label>
+                {loadingSubjects ? (
+                  <div className="mt-1 p-3 bg-gray-100 rounded-md text-sm text-gray-600">
+                    Loading subjects...
+                  </div>
+                ) : subjects.length > 0 ? (
+                  <select
+                    name="subject"
+                    required
+                    value={assignmentData.subject}
+                    onChange={handleAssignmentChange}
+                    className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm px-3 py-2 focus:border-indigo-500 focus:ring-indigo-500"
+                  >
+                    <option value="">-- Select a subject --</option>
+                    {subjects.map((subject) => (
+                      <option key={subject} value={subject}>
+                        {subject}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="mt-1 p-3 bg-yellow-50 rounded-md border border-yellow-200 text-sm text-yellow-700">
+                    No subjects found. Please upload student data first.
+                  </div>
+                )}
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Type *
+                  </label>
+                  <select
+                    name="type"
+                    value={assignmentData.type}
+                    onChange={handleAssignmentChange}
+                    className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm px-3 py-2 focus:border-indigo-500 focus:ring-indigo-500"
+                  >
+                    <option value="lecture">Lecture</option>
+                    <option value="lab">Lab</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    {assignmentData.type === 'lab' ? 'Lab Batch *' : 'Batch'}
+                  </label>
+                  <select
+                    name="batch"
+                    value={assignmentData.batch}
+                    onChange={handleAssignmentChange}
+                    className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm px-3 py-2 focus:border-indigo-500 focus:ring-indigo-500"
+                  >
+                    <option value="ALL">ALL</option>
+                    <option value="L1">L1</option>
+                    <option value="L2">L2</option>
+                    <option value="L3">L3</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700">Time</label>
+                <label className="block text-sm font-medium text-gray-700">
+                  Submission Deadline *
+                </label>
                 <input
-                  type="time"
-                  name="time"
+                  type="datetime-local"
+                  name="deadline"
                   required
-                  value={eventData.time}
-                  onChange={handleChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                  value={assignmentData.deadline}
+                  onChange={handleAssignmentChange}
+                  className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm px-3 py-2 focus:border-indigo-500 focus:ring-indigo-500"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Description</label>
-              <textarea
-                name="description"
-                rows="3"
-                value={eventData.description}
-                onChange={handleChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">
+                  Description / Assignment Details *
+                </label>
+                <textarea
+                  name="description"
+                  rows="4"
+                  required
+                  placeholder="Describe the assignment, what students need to submit, requirements, etc."
+                  value={assignmentData.description}
+                  onChange={handleAssignmentChange}
+                  className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm px-3 py-2 focus:border-indigo-500 focus:ring-indigo-500"
+                />
+              </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">
+                  Teacher Name
+                </label>
                 <input
-                  type="checkbox"
-                  name="isRecurring"
-                  checked={eventData.isRecurring}
-                  onChange={handleChange}
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  type="text"
+                  name="teacher_name"
+                  value={assignmentData.teacher_name}
+                  onChange={handleAssignmentChange}
+                  className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm px-3 py-2 focus:border-indigo-500 focus:ring-indigo-500"
                 />
-                <label className="ml-2 block text-sm text-gray-900">Recurring Event</label>
               </div>
 
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  name="isImportant"
-                  checked={eventData.isImportant}
-                  onChange={handleChange}
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                />
-                <label className="ml-2 block text-sm text-gray-900">Mark as Important</label>
-              </div>
-            </div>
+              {submitMessage && (
+                <div
+                  className={`p-3 rounded-md text-sm ${
+                    submitMessage.startsWith('✓')
+                      ? 'bg-green-50 text-green-800'
+                      : 'bg-red-50 text-red-800'
+                  }`}
+                >
+                  {submitMessage}
+                </div>
+              )}
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Attachment</label>
-              <input
-                type="file"
-                onChange={handleFileChange}
-                className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-              />
-            </div>
-
-            <div className="pt-4">
-              <button
+              <Button
                 type="submit"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="w-full"
+                variant="primary"
+                disabled={submitting || loadingSubjects || subjects.length === 0}
               >
-                Create Event
-              </button>
-            </div>
+                {submitting ? 'Creating...' : 'Create Assignment'}
+              </Button>
             </form>
-          </div>
+          </Card>
 
-          {/* Quick Stats or Tips */}
-          <div className="lg:col-span-1 bg-white rounded-lg shadow p-6">
-            <h3 className="text-xl font-bold mb-4">Tips</h3>
-            <div className="space-y-4">
-              <div className="border-l-4 border-red-600 pl-4">
-                <h4 className="font-semibold text-gray-800">Excel Format</h4>
-                <p className="text-sm text-gray-600 mt-1">Use columns: SR No, Month, Date, Details</p>
-              </div>
+          {/* Info Section */}
+          <Card className="lg:col-span-1">
+            <h3 className="text-xl font-bold mb-4 text-slate-900">Info</h3>
+            <div className="space-y-4 text-sm">
               <div className="border-l-4 border-blue-600 pl-4">
-                <h4 className="font-semibold text-gray-800">Date Formats</h4>
-                <p className="text-sm text-gray-600 mt-1">Supported: YYYY-MM-DD, DD-MM-YYYY, MM/DD/YYYY</p>
+                <h4 className="font-semibold text-slate-800">
+                  Lecture Assignment
+                </h4>
+                <p className="text-slate-600 mt-1">
+                  Assigned to all students enrolled in the subject
+                </p>
+              </div>
+              <div className="border-l-4 border-purple-600 pl-4">
+                <h4 className="font-semibold text-slate-800">
+                  Lab Assignment
+                </h4>
+                <p className="text-slate-600 mt-1">
+                  Assigned by batch (L1, L2, L3) or to ALL
+                </p>
               </div>
               <div className="border-l-4 border-green-600 pl-4">
-                <h4 className="font-semibold text-gray-800">Automatic Sync</h4>
-                <p className="text-sm text-gray-600 mt-1">Uploaded calendar events appear automatically on your dashboard</p>
+                <h4 className="font-semibold text-slate-800">
+                  Subjects
+                </h4>
+                <p className="text-slate-600 mt-1">
+                  Automatically fetched from student enrollments
+                </p>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
-    </div>
+    </AppLayout>
   );
 };
 

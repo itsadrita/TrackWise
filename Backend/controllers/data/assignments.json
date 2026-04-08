@@ -1,0 +1,33 @@
+[
+    {
+        "assignment_id": "assign_1_0",
+        "subject": "DTI",
+        "type": "lab",
+        "batch": "ALL",
+        "deadline": "2026-03-26T18:54",
+        "description": "bsidufhuoqeu",
+        "teacher_name": "Teacher",
+        "assigned_students": [
+            "10",
+            "14",
+            "16",
+            "17",
+            "31",
+            "32",
+            "37",
+            "40",
+            "42",
+            "43",
+            "44",
+            "46",
+            "47",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53",
+            "60"
+        ],
+        "created_at": "0.0"
+    }
+]

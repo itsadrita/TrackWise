@@ -1,0 +1,18 @@
+# Secrets / env files
+**/.env
+**/*.env
+
+# Firebase Admin service account keys
+**/serviceAccountKey.json
+**/*service-account*.json
+**/*firebase*service*account*.json
+
+# Python
+**/__pycache__/
+**/*.pyc
+
+# Node
+**/node_modules/
+**/dist/
+**/.vite/
+

@@ -42,7 +42,7 @@ const StudentUploadDropzone = ({ onUploadSuccess = () => {} }) => {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('http://localhost:5000/students/upload', {
+      const response = await fetch('http://localhost:8000/students/upload', {
         method: 'POST',
         body: formData,
       });

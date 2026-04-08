@@ -220,7 +220,7 @@ const Calendar = ({ userRole, events: externalEvents = [], onEventClick = () => 
       try {
         // Fetch calendar data
         if (loadCalendarData) {
-          const calendarResponse = await fetch('http://localhost:5000/calendar/upload', {
+          const calendarResponse = await fetch('http://localhost:8000/calendar/upload', {
             method: 'GET',
           });
           
@@ -233,7 +233,7 @@ const Calendar = ({ userRole, events: externalEvents = [], onEventClick = () => 
 
         // Fetch timetable data
         if (loadTimetableData) {
-          const timetableResponse = await fetch('http://localhost:5000/timetable/upload', {
+          const timetableResponse = await fetch('http://localhost:8000/timetable/upload', {
             method: 'GET',
           });
           

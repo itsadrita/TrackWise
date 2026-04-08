@@ -9,6 +9,9 @@ import {
   Legend
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
+import AppLayout from '../components/layout/AppLayout';
+import Card from '../components/ui/Card';
+import Button from '../components/ui/Button';
 
 ChartJS.register(
   CategoryScale,
@@ -63,34 +66,46 @@ const Analytics = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 py-8">
-      <div className="container mx-auto px-4">
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-2xl font-bold mb-6">Analytics Dashboard</h2>
-          
-          {/* Bar Chart */}
+    <AppLayout>
+      <div className="space-y-6">
+        <Card>
+          <div className="flex items-start justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">
+                Analytics Dashboard
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Quick overview of assignment workload and completion status.
+              </p>
+            </div>
+          </div>
+
           <div className="mb-8">
             <Bar data={barChartData} options={options} />
           </div>
 
-          {/* Download Reports */}
-          <div className="flex space-x-4">
-            <button
-              onClick={() => {/* TODO: Implement CSV download */}}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          <div className="flex gap-3 flex-wrap">
+            <Button
+              onClick={() => {
+                // TODO: Implement CSV download
+              }}
+              className="min-w-[180px]"
             >
               Download CSV
-            </button>
-            <button
-              onClick={() => {/* TODO: Implement PDF download */}}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            </Button>
+            <Button
+              onClick={() => {
+                // TODO: Implement PDF download
+              }}
+              className="min-w-[180px]"
+              variant="secondary"
             >
               Download PDF
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       </div>
-    </div>
+    </AppLayout>
   );
 };
 
